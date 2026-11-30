@@ -317,7 +317,7 @@ export default function AdminCategoriesPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
           <button
             onClick={fetchCategories}
             title="Refresh"
@@ -838,7 +838,7 @@ export default function AdminCategoriesPage() {
                 />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "1rem", marginBottom: "1.5rem" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 600, color: "#2c2c2c", marginBottom: "6px" }}>
                     Display Order

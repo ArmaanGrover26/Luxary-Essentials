@@ -278,7 +278,7 @@ export default function AdminUsersPage() {
         {pages > 1 && (
           <div style={{
             padding: "0.9rem 1.25rem", borderTop: "1px solid #ede5d8", background: "#faf7f2",
-            display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.78rem", color: "#6b6560",
+            display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", fontSize: "0.78rem", color: "#6b6560",
           }}>
             <div>
               Showing page <strong style={{ color: "#2c2c2c" }}>{page}</strong> of <strong style={{ color: "#2c2c2c" }}>{pages}</strong> ({total} users)

@@ -2,11 +2,16 @@ import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/db";
 import { requireAdmin } from "@/lib/authMiddleware";
 import Order from "@/models/Order";
+import Product from "@/models/Product";
+import User from "@/models/User";
 import {
     successResponse,
     unauthorizedResponse,
     serverErrorResponse,
 } from "@/utils/apiResponse";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 // GET /api/admin/orders — All orders with user details
 export async function GET(req: NextRequest) {
@@ -29,7 +34,7 @@ export async function GET(req: NextRequest) {
         const [orders, total] = await Promise.all([
             Order.find(query)
                 .populate("userId", "name email")
-                .populate("items.productId", "name images")
+                .populate("items.productId", "name images price category")
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit),

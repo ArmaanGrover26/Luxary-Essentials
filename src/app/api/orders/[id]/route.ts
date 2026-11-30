@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/db";
 import { getAuthUser } from "@/lib/authMiddleware";
 import Order from "@/models/Order";
+import "@/models/Product";
 import {
     successResponse,
     unauthorizedResponse,
@@ -10,6 +11,9 @@ import {
 } from "@/utils/apiResponse";
 
 type Params = { params: Promise<{ id: string }> };
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 // GET /api/orders/[id] — user can view their own order
 export async function GET(req: NextRequest, { params }: Params) {

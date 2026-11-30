@@ -15,6 +15,9 @@ import { sendOrderEmails } from "@/lib/emailService";
 import { sendOrderWhatsApp } from "@/lib/whatsappService";
 import { rateLimit, getClientIp } from "@/lib/rateLimiter";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 // POST /api/orders — Authenticated users can place orders
 export async function POST(req: NextRequest) {
     try {

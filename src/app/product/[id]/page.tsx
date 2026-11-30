@@ -730,6 +730,7 @@ export default function ProductDetailPage({
               style={{
                 display: "flex",
                 alignItems: "center",
+                flexWrap: "wrap",
                 gap: "0.75rem",
                 marginBottom: "1.25rem",
               }}
@@ -1198,6 +1199,7 @@ export default function ProductDetailPage({
               <div
                 style={{
                   display: "flex",
+                  flexWrap: "wrap",
                   borderBottom: "1px solid var(--beige)",
                   background: "var(--ivory)",
                 }}
@@ -1213,6 +1215,7 @@ export default function ProductDetailPage({
                     onClick={() => setActiveTab(t.id as "specs" | "delivery" | "care")}
                     style={{
                       flex: 1,
+                      minWidth: "140px",
                       padding: "0.85rem 1rem",
                       border: "none",
                       background: activeTab === t.id ? "var(--white)" : "transparent",
@@ -1237,25 +1240,25 @@ export default function ProductDetailPage({
               <div style={{ padding: "1.5rem" }}>
                 {activeTab === "specs" && (
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.25rem", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--warm-gray)" }}>Category</span>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", fontWeight: 600, color: "var(--charcoal)" }}>{getCategoryLabel(product.category)}</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.25rem", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--warm-gray)" }}>Availability</span>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", fontWeight: 600, color: product.stockStatus === "out_of_stock" ? "#dc2626" : product.stockStatus === "low_stock" ? "#d97706" : "#059669" }}>
                         {product.stockStatus === "out_of_stock" ? "Out of Stock" : product.stockStatus === "low_stock" ? "Only a Few Left" : "In Stock"}
                       </span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.25rem", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--warm-gray)" }}>Product Identifier</span>
-                      <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.78rem", color: "var(--charcoal)" }}>{product._id}</span>
+                      <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.78rem", color: "var(--charcoal)", wordBreak: "break-all" }}>{product._id}</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.25rem", borderBottom: "1px solid var(--beige)", paddingBottom: "0.5rem" }}>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--warm-gray)" }}>Customer Rating</span>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--charcoal)" }}>{product.rating || 5.0} ★ ({product.numReviews || 0} reviews)</span>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.25rem" }}>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--warm-gray)" }}>Total Images</span>
                       <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.82rem", color: "var(--charcoal)" }}>{totalImages} verified photo{totalImages !== 1 ? "s" : ""}</span>
                     </div>

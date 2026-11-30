@@ -14,6 +14,9 @@ import { updateOrderStatusSchema } from "@/utils/validators";
 
 type Params = { params: Promise<{ id: string }> };
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 // PUT /api/admin/orders/[id] — Update order status
 export async function PUT(req: NextRequest, { params }: Params) {
     try {
@@ -63,6 +66,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
         await existingOrder.save();
         await existingOrder.populate("userId", "name email");
+        await existingOrder.populate("items.productId", "name images price category");
 
         return successResponse(existingOrder);
     } catch (err: unknown) {

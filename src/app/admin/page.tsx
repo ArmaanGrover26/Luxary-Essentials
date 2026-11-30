@@ -18,6 +18,7 @@ import {
   Sparkles,
   Layers,
 } from "lucide-react";
+import { getAdminUrl } from "@/config/adminConfig";
 
 interface RecentOrder {
   _id: string;
@@ -132,7 +133,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
           <button
             onClick={fetchStats}
             disabled={loading}
@@ -154,7 +155,7 @@ export default function AdminDashboardPage() {
             <span>Refresh</span>
           </button>
           <Link
-            href="/admin/new-arrivals"
+            href={getAdminUrl("/new-arrivals")}
             style={{
               padding: "0.6rem 1.15rem",
               background: "#f5f0e8",
@@ -173,7 +174,7 @@ export default function AdminDashboardPage() {
             <span>New Arrivals</span>
           </Link>
           <Link
-            href="/admin/festivals"
+            href={getAdminUrl("/festivals")}
             style={{
               padding: "0.6rem 1.15rem",
               background: "#2c2c2c",
@@ -191,7 +192,7 @@ export default function AdminDashboardPage() {
             <span>Festival Specials</span>
           </Link>
           <Link
-            href="/admin/products?action=new"
+            href={getAdminUrl("/products?action=new")}
             style={{
               padding: "0.6rem 1.25rem",
               background: "#b89d72",
@@ -345,7 +346,7 @@ export default function AdminDashboardPage() {
                   {stats?.totalOrders ?? 0}
                 </div>
                 <Link
-                  href="/admin/orders"
+                  href={getAdminUrl("/orders")}
                   style={{
                     fontSize: "0.72rem",
                     color: "#b89d72",
@@ -406,7 +407,7 @@ export default function AdminDashboardPage() {
                   {stats?.totalProducts ?? 0}
                 </div>
                 <Link
-                  href="/admin/products"
+                  href={getAdminUrl("/products")}
                   style={{
                     fontSize: "0.72rem",
                     color: "#b89d72",
@@ -467,7 +468,7 @@ export default function AdminDashboardPage() {
                   {stats?.totalUsers ?? 0}
                 </div>
                 <Link
-                  href="/admin/users"
+                  href={getAdminUrl("/users")}
                   style={{
                     fontSize: "0.72rem",
                     color: "#b89d72",
@@ -513,15 +514,20 @@ export default function AdminDashboardPage() {
               gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
               gap: "1rem",
             }}>
-              <div style={{
-                background: "#ffffff",
-                padding: "1rem 1.25rem",
-                borderRadius: "14px",
-                border: "1px solid #fde68a",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}>
+              <Link
+                href={getAdminUrl("/orders?status=processing")}
+                style={{
+                  background: "#ffffff",
+                  padding: "1rem 1.25rem",
+                  borderRadius: "14px",
+                  border: "1px solid #fde68a",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  textDecoration: "none",
+                  transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                }}
+              >
                 <div style={{
                   width: "38px", height: "38px", borderRadius: "10px",
                   background: "#fffbeb", color: "#b45309",
@@ -535,17 +541,22 @@ export default function AdminDashboardPage() {
                   </div>
                   <div style={{ fontSize: "0.75rem", color: "#b45309", fontWeight: 500 }}>Processing</div>
                 </div>
-              </div>
+              </Link>
 
-              <div style={{
-                background: "#ffffff",
-                padding: "1rem 1.25rem",
-                borderRadius: "14px",
-                border: "1px solid #bfdbfe",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}>
+              <Link
+                href={getAdminUrl("/orders?status=shipped")}
+                style={{
+                  background: "#ffffff",
+                  padding: "1rem 1.25rem",
+                  borderRadius: "14px",
+                  border: "1px solid #bfdbfe",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  textDecoration: "none",
+                  transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                }}
+              >
                 <div style={{
                   width: "38px", height: "38px", borderRadius: "10px",
                   background: "#eff6ff", color: "#1d4ed8",
@@ -559,17 +570,22 @@ export default function AdminDashboardPage() {
                   </div>
                   <div style={{ fontSize: "0.75rem", color: "#1d4ed8", fontWeight: 500 }}>Shipped</div>
                 </div>
-              </div>
+              </Link>
 
-              <div style={{
-                background: "#ffffff",
-                padding: "1rem 1.25rem",
-                borderRadius: "14px",
-                border: "1px solid #a7f3d0",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}>
+              <Link
+                href={getAdminUrl("/orders?status=delivered")}
+                style={{
+                  background: "#ffffff",
+                  padding: "1rem 1.25rem",
+                  borderRadius: "14px",
+                  border: "1px solid #a7f3d0",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  textDecoration: "none",
+                  transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                }}
+              >
                 <div style={{
                   width: "38px", height: "38px", borderRadius: "10px",
                   background: "#ecfdf5", color: "#047857",
@@ -583,17 +599,22 @@ export default function AdminDashboardPage() {
                   </div>
                   <div style={{ fontSize: "0.75rem", color: "#047857", fontWeight: 500 }}>Delivered</div>
                 </div>
-              </div>
+              </Link>
 
-              <div style={{
-                background: "#ffffff",
-                padding: "1rem 1.25rem",
-                borderRadius: "14px",
-                border: "1px solid #fecdd3",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-              }}>
+              <Link
+                href={getAdminUrl("/orders?status=cancelled")}
+                style={{
+                  background: "#ffffff",
+                  padding: "1rem 1.25rem",
+                  borderRadius: "14px",
+                  border: "1px solid #fecdd3",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  textDecoration: "none",
+                  transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                }}
+              >
                 <div style={{
                   width: "38px", height: "38px", borderRadius: "10px",
                   background: "#fff1f2", color: "#be123c",
@@ -607,7 +628,7 @@ export default function AdminDashboardPage() {
                   </div>
                   <div style={{ fontSize: "0.75rem", color: "#be123c", fontWeight: 500 }}>Cancelled</div>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
 
@@ -625,6 +646,8 @@ export default function AdminDashboardPage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.75rem",
             }}>
               <div>
                 <h2 style={{
@@ -647,7 +670,7 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
               <Link
-                href="/admin/orders"
+                href={getAdminUrl("/orders")}
                 style={{
                   fontSize: "0.78rem",
                   fontWeight: 600,
@@ -681,8 +704,14 @@ export default function AdminDashboardPage() {
                       const badgeStyle = getStatusBadgeClass(order.orderStatus);
                       return (
                         <tr key={order._id} style={{ borderBottom: "1px solid #ede5d8" }}>
-                          <td style={{ padding: "0.9rem 1.25rem", fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 600, color: "#2c2c2c" }}>
-                            #{order._id.slice(-6).toUpperCase()}
+                          <td style={{ padding: "0.9rem 1.25rem", fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 600 }}>
+                            <Link
+                              href={getAdminUrl("/orders")}
+                              style={{ color: "#8b7355", textDecoration: "none" }}
+                              title="Go to Orders management"
+                            >
+                              #{order._id.slice(-6).toUpperCase()}
+                            </Link>
                           </td>
                           <td style={{ padding: "0.9rem 1.25rem" }}>
                             <div style={{ fontWeight: 500, color: "#2c2c2c" }}>{order.userId?.name ?? "Guest Customer"}</div>

@@ -128,7 +128,7 @@ export default function CustomOrderPage() {
                   <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Jost', sans-serif", fontSize: "0.75rem", fontWeight: 600, color: "white", flexShrink: 0 }}>{step}</div>
                   <h2 className="font-serif" style={{ fontSize: "1.25rem", fontWeight: 400, color: "var(--charcoal)" }}>Your Details</h2>
                 </div>
-                <div className="form-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <div className="form-2col" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem" }}>
                   <input required type="text" placeholder="Your Name" style={{ padding: "0.875rem 1rem", border: "1px solid var(--beige)", borderRadius: "4px", fontFamily: "'Jost', sans-serif", fontSize: "0.85rem", background: "var(--cream)", outline: "none" }} />
                   <input required type="tel" placeholder="Phone / WhatsApp" style={{ padding: "0.875rem 1rem", border: "1px solid var(--beige)", borderRadius: "4px", fontFamily: "'Jost', sans-serif", fontSize: "0.85rem", background: "var(--cream)", outline: "none" }} />
                 </div>

@@ -77,7 +77,10 @@ export default function AdminOrdersPage() {
       query.set("limit", "10");
       if (statusFilter) query.set("status", statusFilter);
 
-      const res = await fetch(`/api/admin/orders?${query.toString()}`);
+      const res = await fetch(`/api/admin/orders?${query.toString()}`, {
+        cache: "no-store",
+        headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" },
+      });
       const data = await res.json();
       if (data.success) {
         let fetchedOrders: AdminOrder[] = data.data.orders;
@@ -114,16 +117,17 @@ export default function AdminOrdersPage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderStatus: newStatus }),
+        cache: "no-store",
       });
       const data = await res.json();
       if (data.success) {
         setOrders((prev) =>
           prev.map((o) =>
-            o._id === orderId ? { ...o, orderStatus: data.data.orderStatus } : o
+            o._id === orderId ? { ...o, ...data.data } : o
           )
         );
         if (selectedOrder && selectedOrder._id === orderId) {
-          setSelectedOrder({ ...selectedOrder, orderStatus: data.data.orderStatus });
+          setSelectedOrder((prev) => (prev ? { ...prev, ...data.data } : null));
         }
       } else {
         alert(data.error || "Failed to update order status");
@@ -144,16 +148,17 @@ export default function AdminOrdersPage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paymentStatus: newPaymentStatus }),
+        cache: "no-store",
       });
       const data = await res.json();
       if (data.success) {
         setOrders((prev) =>
           prev.map((o) =>
-            o._id === orderId ? { ...o, paymentStatus: data.data.paymentStatus } : o
+            o._id === orderId ? { ...o, ...data.data } : o
           )
         );
         if (selectedOrder && selectedOrder._id === orderId) {
-          setSelectedOrder({ ...selectedOrder, paymentStatus: data.data.paymentStatus });
+          setSelectedOrder((prev) => (prev ? { ...prev, ...data.data } : null));
         }
       } else {
         alert(data.error || "Failed to update payment status");
@@ -181,7 +186,7 @@ export default function AdminOrdersPage() {
 
     const shortId = o._id.slice(-6).toUpperCase();
     const itemsText = o.items
-      ?.map((item: OrderItem) => `• ${item.productId?.name || "Product"} × ${item.quantity} (₹${(item.quantity * item.price).toLocaleString("en-IN")})`)
+      ?.map((item: OrderItem) => `• ${getProductName(item)} × ${item.quantity} (₹${(item.quantity * item.price).toLocaleString("en-IN")})`)
       .join("\n") || "";
 
     const customerName = o.shippingAddress?.name || o.userId?.name || "Valued Customer";
@@ -204,6 +209,68 @@ ${address}
 We are calculating the shipping charges based on your delivery location and package weight. We will update you with the final amount and payment options shortly! ✨`;
 
     return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
+  };
+
+  const getProductName = (item: OrderItem) => {
+    if (!item) return "Product";
+    if (typeof item.productId === "object" && item.productId) {
+      if (item.productId.name) return item.productId.name;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((item.productId as any).title) return (item.productId as any).title;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if ((item as any).name) return (item as any).name;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if ((item as any).title) return (item as any).title;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rawPid = (item as any).productId;
+    if (typeof rawPid === "string" && rawPid) {
+      return `Product (${rawPid.slice(-6).toUpperCase()})`;
+    }
+    return "Product";
+  };
+
+  const getProductImage = (item: OrderItem) => {
+    if (!item) return null;
+    if (typeof item.productId === "object" && item.productId) {
+      if (item.productId.images && item.productId.images.length > 0) {
+        return item.productId.images[0];
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((item.productId as any).image) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (item.productId as any).image;
+      }
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if ((item as any).image) return (item as any).image;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if ((item as any).images?.[0]) return (item as any).images[0];
+    return null;
+  };
+
+  const openOrderModal = async (order: AdminOrder) => {
+    setSelectedOrder(order);
+    try {
+      const res = await fetch(`/api/admin/orders/${order._id}`, {
+        cache: "no-store",
+        headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" },
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        const freshItems = Array.isArray(data.data.items) && data.data.items.length > 0
+          ? data.data.items
+          : order.items;
+        const mergedOrder: AdminOrder = {
+          ...order,
+          ...data.data,
+          items: freshItems || [],
+        };
+        setSelectedOrder(mergedOrder);
+      }
+    } catch (err) {
+      console.error("Failed to fetch fresh order details", err);
+    }
   };
 
   const statusTabs = [
@@ -363,7 +430,11 @@ We are calculating the shipping charges based on your delivery location and pack
               <tbody>
                 {orders.map((order) => (
                   <tr key={order._id} style={{ borderBottom: "1px solid #ede5d8" }}>
-                    <td style={{ padding: "0.9rem 1.25rem", fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 600, color: "#2c2c2c" }}>
+                    <td
+                      onClick={() => openOrderModal(order)}
+                      style={{ padding: "0.9rem 1.25rem", fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 600, color: "#8b7355", cursor: "pointer" }}
+                      title="Click to view order details"
+                    >
                       #{order._id.slice(-6).toUpperCase()}
                     </td>
 
@@ -377,7 +448,17 @@ We are calculating the shipping charges based on your delivery location and pack
                     </td>
 
                     <td style={{ padding: "0.9rem 1.25rem", color: "#6b6560" }}>
-                      {order.items?.length ?? 0} item(s)
+                      <div style={{ fontWeight: 600, color: "#2c2c2c" }}>
+                        {order.items?.length ?? 0} item(s)
+                      </div>
+                      {order.items && order.items.length > 0 && (
+                        <div
+                          style={{ fontSize: "0.72rem", color: "#8b7355", marginTop: "2px", maxWidth: "160px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                          title={order.items.map(getProductName).join(", ")}
+                        >
+                          {order.items.map(getProductName).join(", ")}
+                        </div>
+                      )}
                     </td>
 
                     <td style={{ padding: "0.9rem 1.25rem", fontWeight: 600, color: "#2c2c2c" }}>
@@ -404,16 +485,15 @@ We are calculating the shipping charges based on your delivery location and pack
                             disabled={updatingPaymentId === order._id}
                             onChange={(e) => handlePaymentStatusChange(order._id, e.target.value as "pending" | "paid" | "failed")}
                             style={{
-                              padding: "0.3rem 0.55rem",
-                              borderRadius: "8px",
+                              padding: "0.2rem 0.45rem",
+                              borderRadius: "6px",
                               fontSize: "0.72rem",
                               fontWeight: 600,
-                              textTransform: "uppercase",
-                              background: order.paymentStatus === "paid" ? "#ecfdf5" : order.paymentStatus === "failed" ? "#fff1f2" : "#fffbeb",
-                              color: order.paymentStatus === "paid" ? "#047857" : order.paymentStatus === "failed" ? "#be123c" : "#b45309",
-                              border: order.paymentStatus === "paid" ? "1px solid #a7f3d0" : order.paymentStatus === "failed" ? "1px solid #fecdd3" : "1px solid #fde68a",
+                              textTransform: "capitalize",
+                              border: "1px solid #ede5d8",
+                              background: "#ffffff",
                               cursor: "pointer",
-                              outline: "none",
+                              color: order.paymentStatus === "paid" ? "#047857" : order.paymentStatus === "failed" ? "#be123c" : "#b45309",
                             }}
                           >
                             <option value="pending">Pending</option>
@@ -421,29 +501,9 @@ We are calculating the shipping charges based on your delivery location and pack
                             <option value="failed">Failed</option>
                           </select>
                         </div>
-                        {(!order.razorpayOrderId && !order.paymentId) && order.paymentStatus === "pending" && (
-                          <button
-                            type="button"
-                            onClick={() => handlePaymentStatusChange(order._id, "paid")}
-                            disabled={updatingPaymentId === order._id}
-                            style={{
-                              fontSize: "0.68rem",
-                              fontWeight: 600,
-                              color: "#047857",
-                              background: "rgba(16, 185, 129, 0.08)",
-                              border: "1px dashed #a7f3d0",
-                              padding: "2px 6px",
-                              borderRadius: "4px",
-                              cursor: "pointer",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "3px",
-                            }}
-                            title="Mark Cash on Delivery as Paid"
-                          >
-                            ✓ Mark Paid (COD)
-                          </button>
-                        )}
+                        <div style={{ fontSize: "0.68rem", color: "#a09990" }}>
+                          {(!order.razorpayOrderId && !order.paymentId) ? "Cash on Delivery" : (order.paymentId ? `ID: ${order.paymentId.slice(-8)}` : "Razorpay Pending")}
+                        </div>
                       </div>
                     </td>
 
@@ -453,11 +513,14 @@ We are calculating the shipping charges based on your delivery location and pack
                         disabled={updatingId === order._id}
                         onChange={(e) => handleStatusChange(order._id, e.target.value)}
                         style={{
-                          padding: "0.35rem 0.75rem", borderRadius: "10px", fontSize: "0.75rem", fontWeight: 600,
-                          background: order.orderStatus === "processing" ? "#fffbeb" : order.orderStatus === "shipped" ? "#eff6ff" : order.orderStatus === "delivered" ? "#ecfdf5" : "#fff1f2",
-                          color: order.orderStatus === "processing" ? "#b45309" : order.orderStatus === "shipped" ? "#1d4ed8" : order.orderStatus === "delivered" ? "#047857" : "#be123c",
-                          border: order.orderStatus === "processing" ? "1px solid #fde68a" : order.orderStatus === "shipped" ? "1px solid #bfdbfe" : order.orderStatus === "delivered" ? "1px solid #a7f3d0" : "1px solid #fecdd3",
-                          outline: "none", cursor: "pointer",
+                          padding: "0.3rem 0.6rem",
+                          borderRadius: "6px",
+                          fontSize: "0.75rem",
+                          fontWeight: 600,
+                          textTransform: "capitalize",
+                          border: "1px solid #ede5d8",
+                          background: "#faf7f2",
+                          cursor: "pointer",
                         }}
                       >
                         <option value="processing">Processing</option>
@@ -485,14 +548,16 @@ We are calculating the shipping charges based on your delivery location and pack
                           </svg>
                         </a>
                         <button
-                          onClick={() => setSelectedOrder(order)}
+                          onClick={() => openOrderModal(order)}
                           style={{
-                            padding: "6px", border: "1px solid #ede5d8", background: "#ffffff",
-                            borderRadius: "8px", color: "#6b6560", cursor: "pointer", display: "inline-flex",
+                            padding: "6px 10px", border: "1px solid #ede5d8", background: "#ffffff",
+                            borderRadius: "8px", color: "#2c2c2c", cursor: "pointer", display: "inline-flex",
+                            alignItems: "center", gap: "5px", fontSize: "0.75rem", fontWeight: 600,
                           }}
                           title="View order details"
                         >
-                          <Eye size={16} />
+                          <Eye size={15} style={{ color: "#b89d72" }} />
+                          <span>Details</span>
                         </button>
                       </div>
                     </td>
@@ -511,7 +576,7 @@ We are calculating the shipping charges based on your delivery location and pack
         {pages > 1 && (
           <div style={{
             padding: "0.9rem 1.25rem", borderTop: "1px solid #ede5d8", background: "#faf7f2",
-            display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.78rem", color: "#6b6560",
+            display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", fontSize: "0.78rem", color: "#6b6560",
           }}>
             <div>
               Showing page <strong style={{ color: "#2c2c2c" }}>{page}</strong> of <strong style={{ color: "#2c2c2c" }}>{pages}</strong> ({total} orders)
@@ -544,16 +609,22 @@ We are calculating the shipping charges based on your delivery location and pack
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <div style={{
-          position: "fixed", inset: 0, zIndex: 99,
-          background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)",
-          display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
-        }}>
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedOrder(null);
+          }}
+          style={{
+            position: "fixed", inset: 0, zIndex: 99,
+            background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)",
+            display: "flex", alignItems: "center", justifyContent: "center", padding: "clamp(0.5rem, 2vw, 1rem)",
+          }}
+        >
           <div style={{
             background: "#ffffff", width: "100%", maxWidth: "720px",
             borderRadius: "16px", border: "1px solid #ede5d8",
             boxShadow: "0 20px 40px rgba(0,0,0,0.15)", overflow: "hidden",
-            display: "flex", flexDirection: "column", maxHeight: "90vh",
+            display: "flex", flexDirection: "column",
+            maxHeight: "calc(100dvh - 2rem)",
           }}>
             {/* Header */}
             <div style={{
@@ -580,11 +651,21 @@ We are calculating the shipping charges based on your delivery location and pack
             </div>
 
             {/* Modal Body */}
-            <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.25rem", overflowY: "auto" }}>
+            <div style={{
+              padding: "clamp(1rem, 2.5vw, 1.5rem)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1.25rem",
+              overflowY: "auto",
+              flex: 1,
+              minHeight: 0,
+            }}>
               {/* Order Status bar */}
               <div style={{
                 background: "#faf7f2", padding: "1rem 1.25rem", borderRadius: "12px",
-                border: "1px solid #ede5d8", display: "flex", alignItems: "center", justifyContent: "space-between",
+                border: "1px solid #ede5d8", display: "flex", alignItems: "flex-start",
+                justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem",
+                flexShrink: 0,
               }}>
                 <div>
                   <span style={{ fontSize: "0.68rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "#a09990" }}>
@@ -594,7 +675,7 @@ We are calculating the shipping charges based on your delivery location and pack
                     {selectedOrder.orderStatus}
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: "0.78rem", color: "#6b6560", fontWeight: 500 }}>Update Status:</span>
                   <select
                     value={selectedOrder.orderStatus}
@@ -612,8 +693,66 @@ We are calculating the shipping charges based on your delivery location and pack
                 </div>
               </div>
 
+              {/* Items Breakdown Table (ALL items clearly listed here) */}
+              <div style={{
+                border: "1px solid #ede5d8",
+                borderRadius: "12px",
+                overflow: "hidden",
+                background: "#ffffff",
+                flexShrink: 0,
+              }}>
+                <div style={{ padding: "0.75rem 1rem", background: "#faf7f2", fontWeight: 700, fontSize: "0.8rem", color: "#2c2c2c", textTransform: "uppercase", letterSpacing: "0.08em", borderBottom: "1px solid #ede5d8", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span>All Order Items ({selectedOrder.items?.length ?? 0})</span>
+                  <span style={{ fontSize: "0.72rem", color: "#8b7355", fontWeight: 600 }}>Products in Order</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                    selectedOrder.items.map((item, index) => {
+                      const prodName = getProductName(item);
+                      const prodImg = getProductImage(item);
+                      return (
+                        <div key={index} style={{ padding: "0.9rem 1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", borderBottom: index < selectedOrder.items.length - 1 ? "1px solid #ede5d8" : "none" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
+                            <div style={{ width: "46px", height: "46px", borderRadius: "8px", background: "#f5f0e8", border: "1px solid #ede5d8", overflow: "hidden", position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                              {prodImg ? (
+                                <Image src={prodImg} alt={prodName} fill sizes="46px" style={{ objectFit: "cover" }} unoptimized />
+                              ) : (
+                                <ShoppingBag size={18} style={{ color: "#6b6560" }} />
+                              )}
+                            </div>
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontWeight: 600, fontSize: "0.88rem", color: "#2c2c2c", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {prodName}
+                              </div>
+                              <div style={{ fontSize: "0.75rem", color: "#6b6560", marginTop: "2px" }}>
+                                Qty: <strong style={{ color: "#2c2c2c" }}>{item.quantity}</strong> × {formatCurrency(item.price)}
+                              </div>
+                            </div>
+                          </div>
+                          <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#2c2c2c", flexShrink: 0 }}>
+                            {formatCurrency(item.quantity * item.price)}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div style={{ padding: "1.5rem", textAlign: "center", color: "#6b6560", fontSize: "0.85rem" }}>
+                      No items recorded in this order.
+                    </div>
+                  )}
+                </div>
+                <div style={{ padding: "0.9rem 1rem", background: "#faf7f2", borderTop: "1px solid #ede5d8", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.2rem", fontWeight: 600, color: "#2c2c2c" }}>
+                    Total Order Value:
+                  </span>
+                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.35rem", fontWeight: 700, color: "#8b7355" }}>
+                    {formatCurrency(selectedOrder.totalAmount)}
+                  </span>
+                </div>
+              </div>
+
               {/* Customer & Shipping grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", flexShrink: 0 }}>
                 {/* Customer Details */}
                 <div style={{ padding: "1rem", borderRadius: "12px", border: "1px solid #ede5d8", background: "#ffffff" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "0.85rem", color: "#2c2c2c", paddingBottom: "8px", borderBottom: "1px solid #ede5d8", marginBottom: "8px" }}>
@@ -641,13 +780,12 @@ We are calculating the shipping charges based on your delivery location and pack
               </div>
 
               {/* Payment info */}
-              <div style={{ padding: "1rem", borderRadius: "12px", border: "1px solid #ede5d8", background: "#ffffff" }}>
+              <div style={{ padding: "1rem", borderRadius: "12px", border: "1px solid #ede5d8", background: "#ffffff", flexShrink: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: "8px", borderBottom: "1px solid #ede5d8", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 600, fontSize: "0.85rem", color: "#2c2c2c" }}>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px", fontWeight: 600, fontSize: "0.85rem", color: "#2c2c2c" }}>
                     <CreditCard size={15} style={{ color: "#b89d72" }} />
                     <span>Payment Information</span>
                     <span style={{
-                      marginLeft: "6px",
                       padding: "0.15rem 0.45rem",
                       borderRadius: "4px",
                       fontSize: "0.62rem",
@@ -661,7 +799,7 @@ We are calculating the shipping charges based on your delivery location and pack
                     </span>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                     <span style={{ fontSize: "0.78rem", color: "#6b6560", fontWeight: 500 }}>Payment Status:</span>
                     <select
                       value={selectedOrder.paymentStatus}
@@ -710,7 +848,7 @@ We are calculating the shipping charges based on your delivery location and pack
                   </div>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", fontSize: "0.78rem", color: "#6b6560" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "6px", fontSize: "0.78rem", color: "#6b6560" }}>
                   <div><strong style={{ color: "#2c2c2c" }}>Payment Method:</strong> {(!selectedOrder.razorpayOrderId && !selectedOrder.paymentId) ? "Cash on Delivery (COD)" : "Online (Razorpay)"}</div>
                   <div><strong style={{ color: "#2c2c2c" }}>Payment Status:</strong> <span style={{ textTransform: "capitalize", fontWeight: 600, color: selectedOrder.paymentStatus === "paid" ? "#047857" : selectedOrder.paymentStatus === "failed" ? "#be123c" : "#b45309" }}>{selectedOrder.paymentStatus}</span></div>
                   <div><strong style={{ color: "#2c2c2c" }}>Razorpay Order ID:</strong> {selectedOrder.razorpayOrderId || "N/A (COD)"}</div>
@@ -761,43 +899,6 @@ We are calculating the shipping charges based on your delivery location and pack
                     </div>
                   </div>
                 )}
-              </div>
-
-              {/* Items Breakdown Table */}
-              <div style={{ border: "1px solid #ede5d8", borderRadius: "12px", overflow: "hidden" }}>
-                <div style={{ padding: "0.6rem 1rem", background: "#faf7f2", fontWeight: 600, fontSize: "0.75rem", color: "#2c2c2c", textTransform: "uppercase", letterSpacing: "0.08em", borderBottom: "1px solid #ede5d8" }}>
-                  Order Items Breakdown
-                </div>
-                <div style={{ display: "flex", flexDirection: "column" }}>
-                  {selectedOrder.items?.map((item, index) => (
-                    <div key={index} style={{ padding: "0.9rem 1rem", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: index < selectedOrder.items.length - 1 ? "1px solid #ede5d8" : "none" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                        <div style={{ width: "42px", height: "42px", borderRadius: "8px", background: "#f5f0e8", border: "1px solid #ede5d8", overflow: "hidden", position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                          {item.productId?.images?.[0] ? (
-                            <Image src={item.productId.images[0]} alt={item.productId.name || "Product"} fill sizes="42px" style={{ objectFit: "cover" }} />
-                          ) : (
-                            <ShoppingBag size={16} style={{ color: "#6b6560" }} />
-                          )}
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#2c2c2c" }}>{item.productId?.name || "Product"}</div>
-                          <div style={{ fontSize: "0.75rem", color: "#6b6560" }}>Qty: {item.quantity} × {formatCurrency(item.price)}</div>
-                        </div>
-                      </div>
-                      <div style={{ fontWeight: 600, fontSize: "0.88rem", color: "#2c2c2c" }}>
-                        {formatCurrency(item.quantity * item.price)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ padding: "0.9rem 1rem", background: "#faf7f2", borderTop: "1px solid #ede5d8", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.2rem", fontWeight: 600, color: "#2c2c2c" }}>
-                    Total Order Value:
-                  </span>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.35rem", fontWeight: 700, color: "#8b7355" }}>
-                    {formatCurrency(selectedOrder.totalAmount)}
-                  </span>
-                </div>
               </div>
             </div>
           </div>

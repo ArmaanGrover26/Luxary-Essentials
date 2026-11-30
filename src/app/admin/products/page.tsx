@@ -589,7 +589,7 @@ function AdminProductsContent() {
         {pages > 1 && (
           <div style={{
             padding: "0.9rem 1.25rem", borderTop: "1px solid #ede5d8", background: "#faf7f2",
-            display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.78rem", color: "#6b6560",
+            display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", fontSize: "0.78rem", color: "#6b6560",
           }}>
             <div>
               Showing page <strong style={{ color: "#2c2c2c" }}>{page}</strong> of <strong style={{ color: "#2c2c2c" }}>{pages}</strong> ({total} items)
@@ -671,7 +671,7 @@ function AdminProductsContent() {
               </div>
 
               {/* Price row: MRP + Selling Price */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
                 <div>
                   <label style={labelStyle}>MRP (₹) <span style={{ color: "#a09990", fontWeight: 400 }}>(optional)</span></label>
                   <input
@@ -724,7 +724,7 @@ function AdminProductsContent() {
                 flexDirection: "column",
                 gap: "0.75rem",
               }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "4px" }}>
                   <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#8b7355", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                     Inventory & Stock Controls
                   </span>
@@ -733,7 +733,7 @@ function AdminProductsContent() {
                   </span>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
                   <div>
                     <label style={labelStyle}>Available Stock Quantity *</label>
                     <input
@@ -810,7 +810,7 @@ function AdminProductsContent() {
               </div>
 
               {/* Modal Footer Buttons */}
-              <div style={{ paddingTop: "1rem", borderTop: "1px solid #ede5d8", display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <div style={{ paddingTop: "1rem", borderTop: "1px solid #ede5d8", display: "flex", justifyContent: "flex-end", flexWrap: "wrap", gap: "10px" }}>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -861,7 +861,7 @@ function AdminProductsContent() {
             <p style={{ fontSize: "0.8rem", color: "#6b6560", marginTop: "0.4rem", marginBottom: "1.25rem" }}>
               Are you sure you want to permanently remove this product from your inventory?
             </p>
-            <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "10px" }}>
               <button
                 onClick={() => setDeleteConfirmId(null)}
                 style={{

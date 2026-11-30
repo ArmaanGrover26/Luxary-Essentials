@@ -330,7 +330,7 @@ export default function OrdersPage() {
                         </div>
 
                         {/* Total row */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--beige)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--beige)" }}>
                           <span style={{ fontFamily: "'Jost', sans-serif", fontSize: "0.78rem", color: "var(--warm-gray)" }}>
                             Method: <strong style={{ color: "var(--charcoal)" }}>{(!order.razorpayOrderId && !order.paymentId) ? "Pay by WhatsApp" : "Razorpay Online"}</strong>
                           </span>

@@ -379,7 +379,7 @@ export default function CartPage() {
                               <span>This item is no longer available. Please remove it.</span>
                             </div>
                           ) : (
-                            <div className="cart-item-controls" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div className="cart-item-controls" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
                               <div
                                 style={{
                                   display: "flex",

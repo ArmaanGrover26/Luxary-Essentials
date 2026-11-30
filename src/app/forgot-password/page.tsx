@@ -218,7 +218,7 @@ function ForgotPasswordContent() {
             background: "var(--white)",
             borderRadius: "16px",
             border: "1px solid var(--beige)",
-            padding: "2.5rem 2rem",
+            padding: "clamp(1.75rem, 5vw, 2.5rem) clamp(1rem, 4vw, 2rem)",
             boxShadow: "0 8px 40px rgba(0,0,0,0.06)",
           }}
         >
@@ -509,7 +509,7 @@ function ForgotPasswordContent() {
                   <div
                     style={{
                       display: "flex",
-                      gap: "8px",
+                      gap: "clamp(4px, 1.5vw, 8px)",
                       justifyContent: "center",
                     }}
                     onPaste={handlePaste}
@@ -527,10 +527,10 @@ function ForgotPasswordContent() {
                         onChange={(e) => handleDigitChange(i, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(i, e)}
                         style={{
-                          width: "44px",
-                          height: "52px",
+                          width: "clamp(36px, 10vw, 44px)",
+                          height: "clamp(44px, 12vw, 52px)",
                           textAlign: "center",
-                          fontSize: "1.4rem",
+                          fontSize: "clamp(1.1rem, 3.5vw, 1.4rem)",
                           fontFamily: "monospace",
                           fontWeight: 600,
                           color: "var(--charcoal)",

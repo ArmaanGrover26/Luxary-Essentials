@@ -1,4 +1,6 @@
 import { Schema, model, models, Document, Types } from "mongoose";
+import "./Product";
+import "./User";
 
 export interface IOrderItem {
     productId: Types.ObjectId;

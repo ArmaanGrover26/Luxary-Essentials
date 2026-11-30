@@ -415,7 +415,7 @@ export default function AdminFestivalsPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
           <button
             onClick={fetchFestivals}
             style={{
@@ -496,7 +496,7 @@ export default function AdminFestivalsPage() {
             <Sparkles size={22} />
           </div>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
               <span
                 style={{
                   fontSize: "0.68rem",
@@ -575,7 +575,7 @@ export default function AdminFestivalsPage() {
                     activeFestival.description ||
                     "Festival category is active and visible to customers on the Shop page."}
                 </p>
-                <div style={{ display: "flex", gap: "12px", marginTop: "8px", fontSize: "0.75rem", color: "#d4b896" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "8px", fontSize: "0.75rem", color: "#d4b896" }}>
                   <span>✓ {activeFestival.products.length} products curated</span>
                   <span>✓ URL: /shop?category=festival-special</span>
                 </div>
@@ -601,7 +601,7 @@ export default function AdminFestivalsPage() {
         </div>
 
         {activeFestival && (
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button
               onClick={() => handleOpenEdit(activeFestival)}
               style={{
@@ -736,7 +736,7 @@ export default function AdminFestivalsPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
             gap: "1.25rem",
           }}
         >
@@ -958,6 +958,7 @@ export default function AdminFestivalsPage() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
                     marginTop: "1.25rem",
                     paddingTop: "0.85rem",
                     borderTop: "1px solid #f3ece1",
@@ -1148,7 +1149,7 @@ export default function AdminFestivalsPage() {
               </div>
 
               {/* Basic Fields Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
                 <div>
                   <label style={labelStyle}>Festival Category Name *</label>
                   <input
@@ -1283,7 +1284,7 @@ export default function AdminFestivalsPage() {
                     </p>
                   </div>
 
-                  <div style={{ display: "flex", gap: "6px" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                     <button
                       type="button"
                       onClick={handleSelectAllFiltered}
@@ -1319,7 +1320,7 @@ export default function AdminFestivalsPage() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
                     gap: "8px",
                     marginBottom: "0.75rem",
                   }}
@@ -1504,6 +1505,7 @@ export default function AdminFestivalsPage() {
                 style={{
                   display: "flex",
                   justifyContent: "flex-end",
+                  flexWrap: "wrap",
                   gap: "10px",
                   marginTop: "1.5rem",
                   borderTop: "1px solid #ede5d8",
@@ -1609,7 +1611,7 @@ export default function AdminFestivalsPage() {
               </strong>{" "}
               All assigned products will safely retain their original permanent categories.
             </p>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", flexWrap: "wrap", gap: "8px" }}>
               <button
                 onClick={() => setDeleteConfirmId(null)}
                 style={{
