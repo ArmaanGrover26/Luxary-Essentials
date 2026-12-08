@@ -715,7 +715,7 @@ We are calculating the shipping charges based on your delivery location and pack
                           <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
                             <div style={{ width: "46px", height: "46px", borderRadius: "8px", background: "#f5f0e8", border: "1px solid #ede5d8", overflow: "hidden", position: "relative", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                               {prodImg ? (
-                                <Image src={prodImg} alt={prodName} fill sizes="46px" style={{ objectFit: "cover" }} unoptimized />
+                                <Image src={prodImg} alt={prodName} fill sizes="46px" style={{ objectFit: "cover" }} />
                               ) : (
                                 <ShoppingBag size={18} style={{ color: "#6b6560" }} />
                               )}
